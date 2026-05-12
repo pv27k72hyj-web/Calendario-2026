@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reuniones Comerciales</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #F5F4F0;
+    --surface: #FFFFFF;
+    --surface2: #EFEFEB;
+    --border: #E0DED8;
+    --text: #1A1A18;
+    --text2: #6B6B65;
+    --text3: #A0A09A;
+    --accent: #1D6A4A;
+    --accent-light: #E1F0EB;
+    --amber: #8A5A0A;
+    --amber-light: #FDF0D5;
+    --red: #9A2B2B;
+    --red-light: #FCEAEA;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 10; }
+  .logo { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo span { color: var(--accent); }
+  .header-date { font-size: 13px; color: var(--text2); font-family: 'DM Mono', monospace; }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* DATE NAV */
+  .date-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 12px; }
+  .date-main { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+  .date-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .nav-btns { display: flex; gap: 8px; align-items: center; }
+  .nav-btn { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; color: var(--text); transition: background 0.15s; }
+  .nav-btn:hover { background: var(--surface2); }
+  .nav-btn.today { border-color: var(--accent); color: var(--accent); font-weight: 500; }
+
+  /* STATS */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  @media(max-width:600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .stat-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); margin-bottom: 6px; }
+  .stat-num { font-size: 28px; font-weight: 600; letter-spacing: -1px; line-height: 1; }
+  .stat-num.total { color: var(--text); }
+  .stat-num.conf { color: var(--accent); }
+  .stat-num.pend { color: var(--amber); }
+  .stat-num.canc { color: var(--red); }
+
+  /* FORM */
+  .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem; }
+  .form-title { font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .field label { display: block; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text3); margin-bottom: 5px; }
+  .field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); outline: none; transition: border-color 0.15s; }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .field input::placeholder { color: var(--text3); }
+  .btn-submit { background: var(--accent); color: white; border: none; border-radius: var(--radius-sm); padding: 9px 20px; font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: opacity 0.15s; }
+  .btn-submit:hover { opacity: 0.88; }
+
+  /* FILTERS */
+  .filters { display: flex; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+  .filters input, .filters select { font-size: 12px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--text); outline: none; }
+  .filters input:focus, .filters select:focus { border-color: var(--accent); }
+  .filter-label { font-size: 12px; color: var(--text3); font-weight: 500; }
+
+  /* TABLE */
+  .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
+  thead th { background: var(--surface2); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text2); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg); }
+  tbody td { padding: 11px 14px; color: var(--text); vertical-align: middle; }
+  td.hora { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); white-space: nowrap; }
+  td.vendedor { font-weight: 500; }
+  td.lugar { color: var(--text2); font-size: 12px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  td.cliente { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+  .badge::before { content: ''; display: block; width: 5px; height: 5px; border-radius: 50%; }
+  .badge.conf { background: var(--accent-light); color: var(--accent); }
+  .badge.conf::before { background: var(--accent); }
+  .badge.pend { background: var(--amber-light); color: var(--amber); }
+  .badge.pend::before { background: var(--amber); }
+  .badge.canc { background: var(--red-light); color: var(--red); }
+  .badge.canc::before { background: var(--red); }
+
+  td.actions { white-space: nowrap; }
+  .sel-estado { font-size: 11px; padding: 4px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); cursor: pointer; margin-right: 4px; }
+  .btn-del { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 13px; padding: 3px 6px; border-radius: 4px; transition: color 0.15s, background 0.15s; }
+  .btn-del:hover { color: var(--red); background: var(--red-light); }
+
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--text3); font-size: 13px; }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* WEEKEND NOTICE */
+  .weekend-notice { background: var(--surface2); border: 1px dashed var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; text-align: center; color: var(--text2); font-size: 13px; margin-bottom: 1.5rem; display: none; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--text); color: white; padding: 10px 18px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 999; }
+  .toast.show { opacity: 1; }
+
+  /* MOBILE */
+  @media(max-width:480px) {
+    header { padding: 0 1rem; }
+    .container { padding: 1rem; }
+    .date-main { font-size: 18px; }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Equipo <span>Comercial</span></div>
+  <div class="header-date" id="header-date"></div>
+</header>
+
+<div class="container">
+  <div class="date-bar">
+    <div>
+      <div class="date-main" id="date-main"></div>
+      <div class="date-sub" id="date-sub"></div>
+    </div>
+    <div class="nav-btns">
+      <button class="nav-btn" onclick="cambiarDia(-1)">&#8592; Anterior</button>
+      <button class="nav-btn today" onclick="irHoy()">Hoy</button>
+      <button class="nav-btn" onclick="cambiarDia(1)">Siguiente &#8594;</button>
+    </div>
+  </div>
+
+  <div class="weekend-notice" id="weekend-notice">
+    &#128685; Este día es fin de semana — no hay reuniones programadas.
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="form-card">
+    <div class="form-title">&#43; Registrar reunión del día</div>
+    <div class="form-grid">
+      <div class="field"><label>Vendedor</label><input id="f-vendedor" placeholder="Ej: Ana Pérez" /></div>
+      <div class="field"><label>Cliente / empresa</label><input id="f-cliente" placeholder="Ej: Constructora XYZ" /></div>
+      <div class="field"><label>Hora</label><input id="f-hora" type="time" value="09:00" /></div>
+      <div class="field"><label>Dirección</label><input id="f-lugar" placeholder="Ej: Av. Providencia 123" /></div>
+      <div class="field"><label>Ciudad / comuna</label><input id="f-ciudad" placeholder="Ej: Santiago" /></div>
+      <div class="field"><label>Estado</label>
+        <select id="f-estado">
+          <option value="pendiente">Pendiente</option>
+          <option value="confirmada">Confirmada</option>
+          <option value="cancelada">Cancelada</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-submit" onclick="agregar()">Agregar reunión</button>
+  </div>
+
+  <div class="filters">
+    <span class="filter-label">Filtrar:</span>
+    <input id="fil-vendedor" placeholder="Buscar vendedor..." oninput="render()" style="width:160px" />
+    <select id="fil-estado" onchange="render()">
+      <option value="">Todos los estados</option>
+      <option value="confirmada">Confirmadas</option>
+      <option value="pendiente">Pendientes</option>
+      <option value="cancelada">Canceladas</option>
+    </select>
+  </div>
+
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Vendedor</th>
+            <th>Hora</th>
+            <th>Dirección</th>
+            <th>Cliente</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+let hoy = new Date(); hoy.setHours(0,0,0,0);
+let fecha = new Date(hoy);
+let DB = JSON.parse(localStorage.getItem('rcm_v1') || '{}');
+
+function save() { localStorage.setItem('rcm_v1', JSON.stringify(DB)); }
+function key(d) { return d.toISOString().split('T')[0]; }
+function fmtLarga(d) { return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]} ${d.getFullYear()}`; }
+function fmtCorta(d) { return d.toLocaleDateString('es-CL', {day:'2-digit',month:'2-digit',year:'numeric'}); }
+function esFinSemana(d) { return d.getDay()===0 || d.getDay()===6; }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function renderHeader() {
+  document.getElementById('header-date').textContent = fmtCorta(new Date());
+  document.getElementById('date-main').textContent = fmtLarga(fecha);
+  const esHoy = key(fecha)===key(hoy);
+  document.getElementById('date-sub').textContent = esHoy ? 'Hoy' : '';
+  document.getElementById('weekend-notice').style.display = esFinSemana(fecha) ? 'block' : 'none';
+}
+
+function renderStats() {
+  const lista = DB[key(fecha)] || [];
+  const conf = lista.filter(r=>r.estado==='confirmada').length;
+  const pend = lista.filter(r=>r.estado==='pendiente').length;
+  const canc = lista.filter(r=>r.estado==='cancelada').length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total</div><div class="stat-num total">${lista.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Confirmadas</div><div class="stat-num conf">${conf}</div></div>
+    <div class="stat-card"><div class="stat-label">Pendientes</div><div class="stat-num pend">${pend}</div></div>
+    <div class="stat-card"><div class="stat-label">Canceladas</div><div class="stat-num canc">${canc}</div></div>
+  `;
+}
+
+function render() {
+  renderHeader();
+  renderStats();
+  const k = key(fecha);
+  let lista = DB[k] || [];
+  const fv = document.getElementById('fil-vendedor').value.toLowerCase();
+  const fe = document.getElementById('fil-estado').value;
+  if(fv) lista = lista.filter(r=>r.vendedor.toLowerCase().includes(fv));
+  if(fe) lista = lista.filter(r=>r.estado===fe);
+  lista = lista.slice().sort((a,b)=>a.hora.localeCompare(b.hora));
+  const tbody = document.getElementById('tbody');
+  if(!lista.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-icon">📋</div>No hay reuniones registradas para este día</div></td></tr>`;
+    return;
+  }
+  const badgeMap = { confirmada:'conf', pendiente:'pend', cancelada:'canc' };
+  const badgeTxt = { confirmada:'Confirmada', pendiente:'Pendiente', cancelada:'Cancelada' };
+  tbody.innerHTML = lista.map(r=>`
+    <tr>
+      <td class="vendedor">${esc(r.vendedor)}</td>
+      <td class="hora">${r.hora}</td>
+      <td class="lugar" title="${esc(r.lugar)}${r.ciudad?', '+esc(r.ciudad):''}">${esc(r.lugar)}${r.ciudad?', '+esc(r.ciudad):''}</td>
+      <td class="cliente" title="${esc(r.cliente)}">${esc(r.cliente)}</td>
+      <td><span class="badge ${badgeMap[r.estado]}">${badgeTxt[r.estado]}</span></td>
+      <td class="actions">
+        <select class="sel-estado" onchange="cambiarEstado('${k}','${r.id}',this.value)">
+          <option value="pendiente" ${r.estado==='pendiente'?'selected':''}>Pendiente</option>
+          <option value="confirmada" ${r.estado==='confirmada'?'selected':''}>Confirmada</option>
+          <option value="cancelada" ${r.estado==='cancelada'?'selected':''}>Cancelada</option>
+        </select>
+        <button class="btn-del" onclick="eliminar('${k}','${r.id}')" title="Eliminar">✕</button>
+      </td>
+    </tr>`).join('');
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function agregar() {
+  const vendedor = document.getElementById('f-vendedor').value.trim();
+  const cliente  = document.getElementById('f-cliente').value.trim();
+  const hora     = document.getElementById('f-hora').value;
+  const lugar    = document.getElementById('f-lugar').value.trim();
+  const ciudad   = document.getElementById('f-ciudad').value.trim();
+  const estado   = document.getElementById('f-estado').value;
+  if(!vendedor||!cliente||!lugar) { toast('Completa vendedor, cliente y dirección.'); return; }
+  const k = key(fecha);
+  if(!DB[k]) DB[k]=[];
+  DB[k].push({ id: Date.now().toString(36)+Math.random().toString(36).slice(2,5), vendedor, cliente, hora, lugar, ciudad, estado });
+  save();
+  ['f-vendedor','f-cliente','f-lugar','f-ciudad'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-hora').value='09:00';
+  document.getElementById('f-estado').value='pendiente';
+  toast('Reunión agregada ✓');
+  render();
+}
+
+function cambiarEstado(k,id,v) {
+  const r = (DB[k]||[]).find(x=>x.id===id);
+  if(r) { r.estado=v; save(); render(); }
+}
+
+function eliminar(k,id) {
+  if(!confirm('¿Eliminar esta reunión?')) return;
+  DB[k]=(DB[k]||[]).filter(x=>x.id!==id);
+  save(); toast('Reunión eliminada'); render();
+}
+
+function cambiarDia(n) { fecha.setDate(fecha.getDate()+n); render(); }
+function irHoy() { fecha=new Date(hoy); render(); }
+
+render();
+</script>
+</body>
+</html>
